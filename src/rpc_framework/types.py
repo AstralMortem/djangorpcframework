@@ -2,9 +2,6 @@ from typing import Any, Self,  Union, List, Dict, Optional, Mapping, Sequence, C
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 from asgiref.sync import async_to_sync, iscoroutinefunction
 
-
-
-
 _JSONRPC_VERSION = "2.0"
 
 ParamsType = Union[List, Dict]
@@ -15,20 +12,20 @@ RpcRequestType = Union["RpcRequest", "RpcNotification"]
 
 
 class RpcNotification(BaseModel):
-    jsonrpc: str = Field(default=_JSONRPC_VERSION, init=False)
+    jsonrpc: str = Field(default=_JSONRPC_VERSION)
     method: str = Field()
     params: ParamsType = Field(default=None)
 
     @field_validator("method", mode="after")
     def validate_method(cls, v: str) -> str:
         if v.startswith("rpc."):
-            raise ValidationError("Invalid method name")
+            raise ValidationError("Invalid method name", [])
         return v
     
     @field_validator("jsonrpc", mode="after")
     def validate_jsonrpc(cls, v: str) -> str:
         if v != _JSONRPC_VERSION:
-            raise ValidationError(f"Invalid jsonrpc version: {v}")
+            raise ValidationError(f"Invalid jsonrpc version: {v}", [])
         return v
 
 
@@ -51,7 +48,7 @@ class RpcResponse(BaseModel):
     @classmethod
     def check_result_or_error(cls, data: Self):
         if (data.result is None) == (data.error is None):
-            raise ValidationError("RpcResponse must have exactly one of result or error")
+            raise ValidationError("RpcResponse must have exactly one of result or error", [])
         return data
     
 
