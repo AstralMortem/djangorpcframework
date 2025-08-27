@@ -21,7 +21,8 @@ class Registry:
     def register(self, _func = None, *, name: Optional[str] = None, authentication_classes: List = [], permission_classes: List = []):
         def decorator(func: Callable):
             func_name = name or func.__name__
-            info = ProcedureInfo(func, name, authentication_classes, permission_classes)
+            info = ProcedureInfo(func=func, name=func_name, authentication_classes=authentication_classes, permission_classes=permission_classes)
+
             if func_name in self._registry:
                 raise ValueError(f"Procedure with name {name} already exists")
             self._registry[func_name] = info
@@ -33,6 +34,10 @@ class Registry:
     
     def get_procedure(self, name: str) -> ProcedureInfo:
         return self._registry.get(name)
+    
+    @property
+    def procedures(self):
+        return list(self._registry.values())
     
     @property
     def view(self):

@@ -1,7 +1,10 @@
-from typing import Optional
-from rpc_framework.types import RPCError, JSONValue, RpcResponse, IDType
-from django.http import HttpResponse
+import json
+from typing import Dict, List, Optional
 from enum import IntEnum
+from rpc_framework.settings import settings
+from rpc_framework.types import RpcError, RpcResponse
+from django.http import HttpRequest
+
 
 class RpcErrorCode(IntEnum):
     PARSE_ERROR = -32700
@@ -12,14 +15,18 @@ class RpcErrorCode(IntEnum):
 
 class RpcException(Exception):
 
-    def __init__(self, code: int, message: str, data: Optional[JSONValue] = None):
+    def __init__(self, code: int, message: str, data: Optional[Dict | List | str] = None):
         super().__init__(f"[{code}] {message}")
-        self.error = RPCError(code, message, data)
+        self.error = RpcError(code=code, message=message, data=data)
 
-    def to_response(self, id: IDType):
-        response = RpcResponse(id=id,error=self.error)
-        return HttpResponse(response.to_json(), content_type="application/json", status=200)
-
+    def to_response(self, request: HttpRequest) -> RpcResponse:
+        id_ = json.loads(request.body.decode(request.encoding or settings.DEFAULT_ENCODING)).get("id", None)
+        if id_ is not None:
+            return RpcResponse(
+                id=id_,
+                error=self.error
+            )
+        return None
 
 class RpcParseError(RpcException):
     def __init__(self, message = "Parse error", data = None):

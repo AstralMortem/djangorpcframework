@@ -6,7 +6,7 @@ from django.http import HttpRequest
 from rpc_framework.settings import settings
 from rpc_framework.rpc import rpc
 from rpc_framework.utils import import_class_list
-
+from functools import wraps
 
 _PROCEDURE_LABEL = '_rpc_procedure'
 
@@ -18,11 +18,15 @@ def procedure(
         permission_classes: List = []):
     
     def wrapper(func: Callable):
-        setattr(func, '_rpc_name', name or func.__name__)
-        setattr(func, '_rpc_authentication_classes', authentication_classes)
-        setattr(func, '_rpc_permission_classes', permission_classes)
-        setattr(func, _PROCEDURE_LABEL, True)
-        return func
+        @wraps(func)
+        def decorator(*args, **kwargs):
+            return func
+        
+        setattr(decorator, '_rpc_name', name or func.__name__)
+        setattr(decorator, '_rpc_authentication_classes', authentication_classes)
+        setattr(decorator, '_rpc_permission_classes', permission_classes)
+        setattr(decorator, _PROCEDURE_LABEL, True)
+        return decorator
     
     if _func is None:
         return wrapper
@@ -38,10 +42,8 @@ class NamespaceMeta(type):
         for _, attr_value in attrs.items():
             if hasattr(attr_value, _PROCEDURE_LABEL):
                 procedure_name = f"{namespace_name}.{getattr(attr_value, '_rpc_name', attr_value.__name__)}"
-
                 authentication_classes = getattr(attr_value, '_rpc_authentication_classes', getattr(new_class, 'authentication_classes', []))
                 permission_classes = getattr(attr_value, '_rpc_permission_classes', getattr(new_class, 'permission_classes', []))
-
                 rpc.register(
                     _func=new_class.__replace_signature(attr_value),
                     name=procedure_name, 

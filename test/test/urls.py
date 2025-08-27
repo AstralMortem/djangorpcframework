@@ -18,23 +18,23 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from rpc_framework import rpc, Namespace, procedure
+from rpc_framework import rpc
+from rpc_framework.namespace import Namespace, procedure
 from rpc_framework.openrpc.views import OpenRPCSchemaView, OpenRPCDocsView
+from rpc_framework.openrpc.utils import extend_schema
+from rpc_framework.openrpc.types import Tag
 
-class TestNamespace(Namespace):
-    namespace = "test"
+class NameSpaceTest(Namespace):
+    namespace = 'test'
 
     @procedure
     def test_2(self):
-        pass
+        return 'Hello'
 
 
 @rpc.register
 def test(a: int, b: int) -> int:
     return a + b
-
-
-print(rpc._registry)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
