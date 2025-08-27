@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% block head %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title|default:"OpenRPC Docs"}}</title>
+    {% if favicon_href %}<link rel="icon" href="{{ favicon_href }}">{% endif %}
+    <link rel="stylesheet" href="{{ open_rpc_css }}">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+        window.process = {env: {}}
+        window.OpenRPCSpec = "{{ open_rpc_spec }}"
+    </script>
+    {%endblock%}
+</head>
+<body>
+    {% block body %}
+    <div id="app"></div>
+    <script src="{{ open_rpc_js}}"></script>
+    {% endblock%}
+</body>
+</html>
